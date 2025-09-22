@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Kabile Savaşları Süre Hesaplama</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 20px; }
+    h1 { text-align: center; }
+    label { display: block; margin-top: 10px; }
+    input { padding: 5px; margin-top: 5px; }
+    button { margin-top: 15px; padding: 10px 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: center; }
+    .result { margin-top: 20px; padding: 10px; background: #fff; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Kabile Savaşları - Süre Hesaplama</h1>
+
+  <label>Kaynak Köy (X|Y): 
+    <input type="number" id="sourceX" placeholder="X"> | 
+    <input type="number" id="sourceY" placeholder="Y">
+  </label>
+
+  <label>Hedef Köy (X|Y): 
+    <input type="number" id="targetX" placeholder="X"> | 
+    <input type="number" id="targetY" placeholder="Y">
+  </label>
+  
+  <label>Varış Tarih-Saati: <input type="datetime-local" id="arrival"></label>
+
+  <button onclick="calculateTimes()">Hesapla</button>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    const unitSpeeds = {
+      "Baltacı": 5,
+      "Casus": 2,
+      "Akıncı": 2.5,
+      "Süvari": 3.5,
+      "Şahmerdan": 10,
+      "Bey": 12.5
+    };
+
+    function calculateTimes() {
+      const sx = parseInt(document.getElementById('sourceX').value);
+      const sy = parseInt(document.getElementById('sourceY').value);
+      const tx = parseInt(document.getElementById('targetX').value);
+      const ty = parseInt(document.getElementById('targetY').value);
+      const arrivalInput = document.getElementById('arrival').value;
+
+      if (!sx || !sy || !tx || !ty || !arrivalInput) {
+        document.getElementById('result').innerHTML = "Lütfen tüm alanları doldurunuz.";
+        return;
+      }
+
+      const distance = Math.sqrt(Math.pow(sx - tx, 2) + Math.pow(sy - ty, 2));
+      const arrivalTime = new Date(arrivalInput);
+
+      let table = `<table><tr><th>Birim</th><th>Toplam Süre</th><th>Çıkış Zamanı</th></tr>`;
+
+      for (const [unit, speed] of Object.entries(unitSpeeds)) {
+        const travelMinutes = speed * distance;
+        const sendTime = new Date(arrivalTime.getTime() - travelMinutes * 60000);
+
+        table += `<tr>
+          <td>${unit}</td>
+          <td>${Math.floor(travelMinutes/60)}s ${Math.round(travelMinutes%60)}d</td>
+          <td>${sendTime.toLocaleString()}</td>
+        </tr>`;
+      }
+
+      table += `</table>`;
+      document.getElementById('result').innerHTML = table;
+    }
+  </script>
+</body>
+</html>
